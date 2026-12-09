@@ -58,6 +58,9 @@ fun HewanFormScreen(
 
     val primaryColor = colorResource(R.color.ternakku_primary)
 
+    val requiredError = stringResource(R.string.form_required_error)
+    val invalidPriceError = stringResource(R.string.invalid_price_error)
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -194,11 +197,11 @@ fun HewanFormScreen(
                             tanggalLahir.isBlank() ||
                             harga.isBlank() ||
                             status.isBlank() -> {
-                        stringResource(R.string.form_required_error)
+                        requiredError
                     }
 
                     hargaValue == null || hargaValue < 0 -> {
-                        stringResource(R.string.invalid_price_error)
+                        invalidPriceError
                     }
 
                     else -> null
