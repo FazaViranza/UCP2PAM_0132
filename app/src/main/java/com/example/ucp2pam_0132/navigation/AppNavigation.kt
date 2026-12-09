@@ -9,6 +9,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -20,9 +21,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
-
 import com.example.ucp2pam_0132.data.local.TokenManager
 import com.example.ucp2pam_0132.data.remote.RetrofitClient
 import com.example.ucp2pam_0132.data.remote.dto.HewanRequest
@@ -37,6 +35,7 @@ import com.example.ucp2pam_0132.presentation.hewan.HewanDetailScreen
 import com.example.ucp2pam_0132.presentation.hewan.HewanFormScreen
 import com.example.ucp2pam_0132.presentation.hewan.HewanListScreen
 import com.example.ucp2pam_0132.presentation.hewan.HewanViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppNavigation() {
@@ -44,15 +43,17 @@ fun AppNavigation() {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
 
-    // Repository dan API
+    // API service
     val apiService = remember {
         RetrofitClient.getApiService(context)
     }
 
+    // Token manager
     val tokenManager = remember {
         TokenManager(context)
     }
 
+    // Repository
     val authRepository = remember {
         AuthRepository(apiService, tokenManager)
     }
@@ -80,6 +81,7 @@ fun AppNavigation() {
         navController = navController,
         startDestination = "login"
     ) {
+
         // LOGIN
         composable("login") {
             LoginScreen(
@@ -163,7 +165,9 @@ fun AppNavigation() {
                 }
             )
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+
+            val id = backStackEntry.arguments?.getInt("id")
+                ?: return@composable
 
             HewanDetailScreen(
                 id = id,
@@ -183,6 +187,7 @@ fun AppNavigation() {
 
         // TAMBAH HEWAN
         composable("hewan_form") {
+
             LaunchedEffect(hewanUiState.successMessage) {
                 if (hewanUiState.successMessage != null) {
                     hewanViewModel.clearMessages()
@@ -192,6 +197,9 @@ fun AppNavigation() {
 
             HewanFormScreen(
                 hewan = null,
+                jenisOptions = hewanUiState.hewanList.map {
+                    it.jenis
+                },
                 isSaving = hewanUiState.isSaving,
                 onSave = { request: HewanRequest ->
                     hewanViewModel.createHewan(request)
@@ -211,7 +219,9 @@ fun AppNavigation() {
                 }
             )
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getInt("id") ?: return@composable
+
+            val id = backStackEntry.arguments?.getInt("id")
+                ?: return@composable
 
             LaunchedEffect(id) {
                 hewanViewModel.loadHewanById(id)
@@ -237,6 +247,9 @@ fun AppNavigation() {
             } else {
                 HewanFormScreen(
                     hewan = selectedHewan,
+                    jenisOptions = hewanUiState.hewanList.map {
+                        it.jenis
+                    },
                     isSaving = hewanUiState.isSaving,
                     onSave = { request ->
                         hewanViewModel.updateHewan(id, request)
@@ -261,6 +274,7 @@ private class LoginViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return LoginViewModel(repository) as T
         }
+
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
@@ -275,6 +289,7 @@ private class RegisterViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return RegisterViewModel(repository) as T
         }
+
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
@@ -289,6 +304,7 @@ private class HewanViewModelFactory(
             @Suppress("UNCHECKED_CAST")
             return HewanViewModel(repository) as T
         }
+
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }

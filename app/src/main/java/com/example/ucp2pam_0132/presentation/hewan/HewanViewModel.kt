@@ -2,6 +2,7 @@ package com.example.ucp2pam_0132.presentation.hewan
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ucp2pam_0132.data.remote.dto.HewanDto
 import com.example.ucp2pam_0132.data.remote.dto.HewanRequest
 import com.example.ucp2pam_0132.data.repository.HewanRepository
 import com.example.ucp2pam_0132.domain.model.Hewan
@@ -26,9 +27,7 @@ class HewanViewModel(
     private val _uiState = MutableStateFlow(HewanUiState())
     val uiState: StateFlow<HewanUiState> = _uiState.asStateFlow()
 
-    private fun mapToDomain(
-        dto: com.example.ucp2pam_0132.data.remote.dto.HewanDto
-    ): Hewan {
+    private fun mapToDomain(dto: HewanDto): Hewan {
         return Hewan(
             id = dto.id,
             nama = dto.nama,
@@ -100,6 +99,7 @@ class HewanViewModel(
                         successMessage = response.message,
                         selectedHewan = mapToDomain(response.data)
                     )
+
                     loadHewan()
                 }
                 .onFailure { error ->
@@ -126,6 +126,7 @@ class HewanViewModel(
                         successMessage = response.message,
                         selectedHewan = mapToDomain(response.data)
                     )
+
                     loadHewan()
                 }
                 .onFailure { error ->
@@ -152,6 +153,7 @@ class HewanViewModel(
                         successMessage = response.message,
                         selectedHewan = null
                     )
+
                     loadHewan()
                 }
                 .onFailure { error ->

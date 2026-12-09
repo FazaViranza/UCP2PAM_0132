@@ -12,7 +12,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,8 +25,8 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import com.example.ucp2pam_0132.R
 import androidx.compose.ui.unit.dp
+import com.example.ucp2pam_0132.R
 
 @Composable
 fun RegisterScreen(
@@ -122,7 +121,10 @@ fun RegisterScreen(
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
-            )
+            ),
+            supportingText = {
+                Text("Password minimal 8 karakter.")
+            }
         )
 
         Spacer(
@@ -135,7 +137,9 @@ fun RegisterScreen(
             value = uiState.confirmPassword,
             onValueChange = viewModel::onConfirmPasswordChange,
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.confirm_password_label)) },
+            label = {
+                Text(stringResource(R.string.confirm_password_label))
+            },
             placeholder = {
                 Text(stringResource(R.string.confirm_password_hint))
             },
@@ -188,7 +192,7 @@ fun RegisterScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(dimensionResource(R.dimen.button_height)),
-            enabled = !uiState.isLoading
+            enabled = uiState.canRegister && !uiState.isLoading
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(

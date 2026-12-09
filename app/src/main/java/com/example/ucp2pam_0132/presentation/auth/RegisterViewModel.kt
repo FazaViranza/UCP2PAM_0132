@@ -1,5 +1,6 @@
 package com.example.ucp2pam_0132.presentation.auth
 
+import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ucp2pam_0132.data.remote.dto.RegisterRequest
@@ -18,7 +19,14 @@ data class RegisterUiState(
     val isRegistered: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null
-)
+) {
+    val canRegister: Boolean
+        get() = username.isNotBlank() &&
+                Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() &&
+                password.length >= 8 &&
+                confirmPassword.isNotBlank() &&
+                confirmPassword == password
+}
 
 class RegisterViewModel(
     private val authRepository: AuthRepository
@@ -58,34 +66,10 @@ class RegisterViewModel(
     fun register() {
         val currentState = _uiState.value
 
-        when {
-            currentState.username.isBlank() ||
-                    currentState.email.isBlank() ||
-                    currentState.password.isBlank() ||
-                    currentState.confirmPassword.isBlank() -> {
-                _uiState.value = currentState.copy(
-                    errorMessage = "Semua kolom wajib diisi."
-                )
-                return
-            }
-
-            currentState.password != currentState.confirmPassword -> {
-                _uiState.value = currentState.copy(
-                    errorMessage = "Konfirmasi password tidak cocok."
-                )
-                return
-            }
-
-            currentState.password.length < 6 -> {
-                _uiState.value = currentState.copy(
-                    errorMessage = "Password minimal 6 karakter."
-                )
-                return
-            }
-        }
+        if (!currentState.canRegister) return
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
+            _uiState.value = currentState.copy(
                 isLoading = true,
                 errorMessage = null,
                 successMessage = null

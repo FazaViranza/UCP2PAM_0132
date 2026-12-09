@@ -1,5 +1,6 @@
 package com.example.ucp2pam_0132.presentation.auth
 
+import android.util.Patterns
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ucp2pam_0132.data.remote.dto.LoginRequest
@@ -15,7 +16,11 @@ data class LoginUiState(
     val isLoading: Boolean = false,
     val isLoggedIn: Boolean = false,
     val errorMessage: String? = null
-)
+) {
+    val canLogin: Boolean
+        get() = Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() &&
+                password.isNotBlank()
+}
 
 class LoginViewModel(
     private val authRepository: AuthRepository
@@ -41,15 +46,10 @@ class LoginViewModel(
     fun login() {
         val currentState = _uiState.value
 
-        if (currentState.email.isBlank() || currentState.password.isBlank()) {
-            _uiState.value = currentState.copy(
-                errorMessage = "Email dan password wajib diisi."
-            )
-            return
-        }
+        if (!currentState.canLogin) return
 
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(
+            _uiState.value = currentState.copy(
                 isLoading = true,
                 errorMessage = null
             )

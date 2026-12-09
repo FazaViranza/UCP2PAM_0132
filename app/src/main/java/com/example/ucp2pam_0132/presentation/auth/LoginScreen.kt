@@ -26,7 +26,6 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.ucp2pam_0132.R
 
@@ -60,14 +59,22 @@ fun LoginScreen(
             color = primaryColor
         )
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_large)
+            )
+        )
 
         Text(
             text = stringResource(R.string.login_subtitle),
             style = MaterialTheme.typography.bodyMedium
         )
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_extra_large)))
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_extra_large)
+            )
+        )
 
         OutlinedTextField(
             value = uiState.email,
@@ -87,7 +94,11 @@ fun LoginScreen(
             )
         )
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_medium)
+            )
+        )
 
         OutlinedTextField(
             value = uiState.password,
@@ -109,7 +120,11 @@ fun LoginScreen(
         )
 
         if (uiState.errorMessage != null) {
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_small)))
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_small)
+                )
+            )
 
             Text(
                 text = uiState.errorMessage.orEmpty(),
@@ -119,18 +134,24 @@ fun LoginScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_large)))
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_large)
+            )
+        )
 
         Button(
             onClick = viewModel::login,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(dimensionResource(R.dimen.button_height)),
-            enabled = !uiState.isLoading
+            enabled = uiState.canLogin && !uiState.isLoading
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
-                    modifier = Modifier.height(dimensionResource(R.dimen.icon_size)),
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.icon_size)
+                    ),
                     color = colorResource(R.color.ternakku_on_primary),
                     strokeWidth = 2.dp
                 )
@@ -139,7 +160,11 @@ fun LoginScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(dimensionResource(R.dimen.spacing_medium)))
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_medium)
+            )
+        )
 
         TextButton(
             onClick = onNavigateToRegister,

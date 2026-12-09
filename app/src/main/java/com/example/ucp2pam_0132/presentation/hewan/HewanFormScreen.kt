@@ -1,6 +1,8 @@
 package com.example.ucp2pam_0132.presentation.hewan
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,6 +14,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,10 +33,194 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.example.ucp2pam_0132.R
 import com.example.ucp2pam_0132.data.remote.dto.HewanRequest
 import com.example.ucp2pam_0132.domain.model.Hewan
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.ui.platform.LocalFocusManager
+
+
+private val defaultJenis = listOf(
+    "Sapi",
+    "Kambing",
+    "Domba",
+    "Ayam",
+    "Bebek",
+    "Kerbau"
+)
+
+private const val OTHER_TYPE = "Lainnya"
+
+private fun parseBirthDate(input: String): String? {
+    if (input.isEmpty()) return null
+
+    if (input.length != 8 || !input.all { it.isDigit() }) {
+        return null
+    }
+
+    return try {
+        val inputFormat = SimpleDateFormat("ddMMyyyy", Locale.US).apply {
+            isLenient = false
+        }
+
+        val parsedDate = inputFormat.parse(input) ?: return null
+
+        val selectedDate = SimpleDateFormat(
+            "yyyyMMdd",
+            Locale.US
+        ).format(parsedDate)
+
+        val today = SimpleDateFormat(
+            "yyyyMMdd",
+            Locale.US
+        ).format(Date())
+
+        if (selectedDate > today) {
+            return null
+        }
+
+        SimpleDateFormat(
+            "yyyy-MM-dd",
+            Locale.US
+        ).format(parsedDate)
+
+    } catch (_: Exception) {
+        null
+    }
+}
+
+private fun apiDateToInput(value: String?): String {
+    if (value.isNullOrBlank()) return ""
+
+    return try {
+        val apiFormat = SimpleDateFormat(
+            "yyyy-MM-dd",
+            Locale.US
+        ).apply {
+            isLenient = false
+        }
+
+        val date = apiFormat.parse(value) ?: return ""
+
+        SimpleDateFormat(
+            "ddMMyyyy",
+            Locale.US
+        ).format(date)
+
+    } catch (_: Exception) {
+        ""
+    }
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DropdownField(
+    label: String,
+    value: String,
+    options: List<String>,
+    enabled: Boolean,
+    onSelected: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = {
+            if (enabled) expanded = !expanded
+        },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            label = { Text(label) },
+            trailingIcon = {
+                ExposedDropdownMenuDefaults.TrailingIcon(
+                    expanded = expanded
+                )
+            },
+            modifier = Modifier
+                .menuAnchor(
+                    ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                    enabled = enabled
+                )
+                .fillMaxWidth(),
+            singleLine = true
+        )
+
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = {
+                expanded = false
+            }
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelected(option)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
+
+
+    Box(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(enabled = enabled) {
+                    expanded = true
+                },
+            label = { Text(label) },
+            readOnly = true,
+            enabled = enabled,
+            singleLine = true,
+            trailingIcon = {
+                Text(
+                    text = if (expanded) "▲" else "▼"
+                )
+            }
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = {
+                expanded = false
+            },
+            modifier = Modifier.fillMaxWidth(0.9f)
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = {
+                        Text(option)
+                    },
+                    onClick = {
+                        onSelected(option)
+                        expanded = false
+                    }
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun HewanFormScreen(
     hewan: Hewan? = null,
+    jenisOptions: List<String> = emptyList(),
     isSaving: Boolean = false,
     onSave: (HewanRequest) -> Unit,
     onBack: () -> Unit
@@ -40,26 +228,60 @@ fun HewanFormScreen(
     var nama by remember(hewan) {
         mutableStateOf(hewan?.nama.orEmpty())
     }
+
     var jenis by remember(hewan) {
         mutableStateOf(hewan?.jenis.orEmpty())
     }
-    var tanggalLahir by remember(hewan) {
-        mutableStateOf(hewan?.tanggalLahir.orEmpty())
+
+    var jenisManual by remember(hewan) {
+        mutableStateOf("")
     }
+
+    var pilihLainnya by remember(hewan) {
+        mutableStateOf(false)
+    }
+
+    var tanggalLahir by remember(hewan) {
+        mutableStateOf(apiDateToInput(hewan?.tanggalLahir))
+    }
+
     var harga by remember(hewan) {
         mutableStateOf(hewan?.harga?.toString().orEmpty())
     }
+
     var status by remember(hewan) {
-        mutableStateOf(hewan?.status.orEmpty())
+        mutableStateOf(hewan?.status ?: "tersedia")
     }
-    var errorMessage by remember {
-        mutableStateOf<String?>(null)
+
+    val jenisList = remember(jenisOptions) {
+        (defaultJenis + jenisOptions)
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinctBy { it.lowercase(Locale.ROOT) }
+            .sorted()
     }
+
+    val finalJenis = if (pilihLainnya) {
+        jenisManual.trim()
+    } else {
+        jenis.trim()
+    }
+
+    val parsedDate = parseBirthDate(tanggalLahir)
+    val hargaValue = harga.toLongOrNull()
+
+    val dateIsValid = tanggalLahir.isBlank() || parsedDate != null
+
+    val canSave = nama.isNotBlank() &&
+            finalJenis.isNotBlank() &&
+            dateIsValid &&
+            harga.isNotBlank() &&
+            harga.all { it.isDigit() } &&
+            hargaValue != null &&
+            hargaValue >= 0 &&
+            status in listOf("tersedia", "terjual")
 
     val primaryColor = colorResource(R.color.ternakku_primary)
-
-    val requiredError = stringResource(R.string.form_required_error)
-    val invalidPriceError = stringResource(R.string.invalid_price_error)
 
     Column(
         modifier = Modifier
@@ -84,48 +306,15 @@ fun HewanFormScreen(
             )
         )
 
+        // Nama ternak: input manual
         OutlinedTextField(
             value = nama,
-            onValueChange = { nama = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.nama_label)) },
-            singleLine = true,
-            enabled = !isSaving
-        )
-
-        Spacer(
-            modifier = Modifier.height(
-                dimensionResource(R.dimen.spacing_medium)
-            )
-        )
-
-        OutlinedTextField(
-            value = jenis,
-            onValueChange = { jenis = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.jenis_label)) },
-            placeholder = {
-                Text(stringResource(R.string.jenis_hint))
+            onValueChange = {
+                nama = it
             },
-            singleLine = true,
-            enabled = !isSaving
-        )
-
-        Spacer(
-            modifier = Modifier.height(
-                dimensionResource(R.dimen.spacing_medium)
-            )
-        )
-
-        OutlinedTextField(
-            value = tanggalLahir,
-            onValueChange = { tanggalLahir = it },
             modifier = Modifier.fillMaxWidth(),
             label = {
-                Text(stringResource(R.string.tanggal_lahir_label))
-            },
-            placeholder = {
-                Text(stringResource(R.string.tanggal_lahir_hint))
+                Text("Nama Ternak")
             },
             singleLine = true,
             enabled = !isSaving
@@ -137,11 +326,88 @@ fun HewanFormScreen(
             )
         )
 
+        // Jenis ternak: dropdown
+        DropdownField(
+            label = "Jenis Ternak",
+            value = if (pilihLainnya) OTHER_TYPE else jenis,
+            options = jenisList + OTHER_TYPE,
+            enabled = !isSaving,
+            onSelected = { selected ->
+                if (selected == OTHER_TYPE) {
+                    pilihLainnya = true
+                    jenis = ""
+                    jenisManual = ""
+                } else {
+                    pilihLainnya = false
+                    jenis = selected
+                    jenisManual = ""
+                }
+            }
+        )
+
+        if (pilihLainnya) {
+            Spacer(
+                modifier = Modifier.height(
+                    dimensionResource(R.dimen.spacing_small)
+                )
+            )
+
+            OutlinedTextField(
+                value = jenisManual,
+                onValueChange = {
+                    jenisManual = it
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = {
+                    Text("Masukkan Jenis Ternak")
+                },
+                placeholder = {
+                    Text("Contoh: Capybara")
+                },
+                singleLine = true,
+                enabled = !isSaving
+            )
+        }
+
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_medium)
+            )
+        )
+
+        // Tanggal lahir: DDMMYYYY, opsional
         OutlinedTextField(
-            value = harga,
-            onValueChange = { harga = it },
+            value = tanggalLahir,
+            onValueChange = { input ->
+                if (input.length <= 8 && input.all { it.isDigit() }) {
+                    tanggalLahir = input
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.harga_label)) },
+            label = {
+                Text("Tanggal Lahir (DDMMYYYY)")
+            },
+            placeholder = {
+                Text("Contoh: 09122026")
+            },
+            supportingText = {
+                Text(
+                    when {
+                        tanggalLahir.isBlank() ->
+                            "Opsional, boleh dikosongkan."
+
+                        tanggalLahir.length < 8 ->
+                            "Tanggal harus tepat 8 digit."
+
+                        parsedDate == null ->
+                            "Tanggal tidak valid atau melewati hari ini."
+
+                        else ->
+                            "Tanggal valid."
+                    }
+                )
+            },
+            isError = !dateIsValid,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
             ),
@@ -155,31 +421,47 @@ fun HewanFormScreen(
             )
         )
 
+        // Harga: angka bulat, tidak boleh minus
         OutlinedTextField(
-            value = status,
-            onValueChange = { status = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.status_label)) },
-            placeholder = {
-                Text(stringResource(R.string.status_hint))
+            value = harga,
+            onValueChange = { input ->
+                if (input.all { it.isDigit() }) {
+                    harga = input
+                }
             },
+            modifier = Modifier.fillMaxWidth(),
+            label = {
+                Text("Harga (Rupiah)")
+            },
+            placeholder = {
+                Text("Contoh: 3000000")
+            },
+            supportingText = {
+                Text("Masukkan angka tanpa titik atau koma. Harga 0 diperbolehkan.")
+            },
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number
+            ),
             singleLine = true,
             enabled = !isSaving
         )
 
-        errorMessage?.let { message ->
-            Spacer(
-                modifier = Modifier.height(
-                    dimensionResource(R.dimen.spacing_small)
-                )
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_medium)
             )
+        )
 
-            Text(
-                text = message,
-                color = colorResource(R.color.ternakku_error),
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
+        // Status: dropdown
+        DropdownField(
+            label = "Status",
+            value = status,
+            options = listOf("tersedia", "terjual"),
+            enabled = !isSaving,
+            onSelected = {
+                status = it
+            }
+        )
 
         Spacer(
             modifier = Modifier.height(
@@ -189,40 +471,24 @@ fun HewanFormScreen(
 
         Button(
             onClick = {
-                val hargaValue = harga.toLongOrNull()
-
-                errorMessage = when {
-                    nama.isBlank() ||
-                            jenis.isBlank() ||
-                            tanggalLahir.isBlank() ||
-                            harga.isBlank() ||
-                            status.isBlank() -> {
-                        requiredError
-                    }
-
-                    hargaValue == null || hargaValue < 0 -> {
-                        invalidPriceError
-                    }
-
-                    else -> null
+                if (!canSave || hargaValue == null) {
+                    return@Button
                 }
 
-                if (errorMessage == null && hargaValue != null) {
-                    onSave(
-                        HewanRequest(
-                            nama = nama.trim(),
-                            jenis = jenis.trim(),
-                            tanggal_lahir = tanggalLahir.trim(),
-                            harga = hargaValue,
-                            status = status.trim()
-                        )
+                onSave(
+                    HewanRequest(
+                        nama = nama.trim(),
+                        jenis = finalJenis,
+                        tanggal_lahir = parsedDate,
+                        harga = hargaValue,
+                        status = status
                     )
-                }
+                )
             },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(dimensionResource(R.dimen.button_height)),
-            enabled = !isSaving
+            enabled = canSave && !isSaving
         ) {
             if (isSaving) {
                 CircularProgressIndicator(
@@ -230,7 +496,7 @@ fun HewanFormScreen(
                 )
             } else {
                 Text(
-                    text = if (hewan == null) {
+                    if (hewan == null) {
                         stringResource(R.string.save_hewan_button)
                     } else {
                         stringResource(R.string.update_hewan_button)

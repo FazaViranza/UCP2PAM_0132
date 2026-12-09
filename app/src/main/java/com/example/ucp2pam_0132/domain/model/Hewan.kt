@@ -4,7 +4,7 @@ data class Hewan(
     val id: Int,
     val nama: String,
     val jenis: String,
-    val tanggalLahir: String,
+    val tanggalLahir: String?,
     val harga: Long,
     val status: String
 )

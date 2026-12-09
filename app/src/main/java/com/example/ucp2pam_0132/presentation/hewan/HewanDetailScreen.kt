@@ -40,7 +40,8 @@ fun HewanDetailScreen(
     }
 
     LaunchedEffect(uiState.successMessage) {
-        if (uiState.successMessage != null &&
+        if (
+            uiState.successMessage != null &&
             uiState.selectedHewan == null
         ) {
             onDeleteSuccess()
@@ -98,8 +99,12 @@ fun HewanDetailScreen(
             uiState.selectedHewan != null -> {
                 HewanDetailContent(
                     hewan = uiState.selectedHewan!!,
-                    onEdit = { onEdit(id) },
-                    onDelete = { viewModel.deleteHewan(id) },
+                    onEdit = {
+                        onEdit(id)
+                    },
+                    onDelete = {
+                        viewModel.deleteHewan(id)
+                    },
                     isSaving = uiState.isSaving
                 )
             }
@@ -154,7 +159,7 @@ private fun HewanDetailContent(
 
             DetailRow(
                 label = stringResource(R.string.detail_tanggal_lahir),
-                value = hewan.tanggalLahir
+                value = hewan.tanggalLahir ?: "Belum diisi"
             )
 
             DetailRow(

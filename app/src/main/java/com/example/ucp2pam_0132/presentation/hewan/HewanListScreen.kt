@@ -187,7 +187,7 @@ private fun HewanItem(
             Text(
                 text = stringResource(
                     R.string.hewan_birth_label,
-                    hewan.tanggalLahir
+                    hewan.tanggalLahir ?: "Belum diisi"
                 )
             )
 
@@ -215,7 +215,9 @@ private fun HewanItem(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                OutlinedButton(onClick = onDelete) {
+                OutlinedButton(
+                    onClick = onDelete
+                ) {
                     Text(stringResource(R.string.delete_button))
                 }
             }
