@@ -31,5 +31,12 @@
     <string name="hewan_price_label">Harga: Rp %1$d</string>
     <string name="hewan_status_label">Status: %1$s</string>
     <string name="delete_button">Hapus</string>
+    <string name="hewan_detail_title">Detail Ternak</string>
+    <string name="back_button">Kembali</string>
+    <string name="edit_button">Edit Data</string>
+    <string name="detail_jenis">Jenis Ternak</string>
+    <string name="detail_tanggal_lahir">Tanggal Lahir</string>
+    <string name="detail_harga">Harga</string>
+    <string name="detail_status">Status</string>
 
 </resources>

@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.example.ucp2pam_0132.R
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun RegisterScreen(
