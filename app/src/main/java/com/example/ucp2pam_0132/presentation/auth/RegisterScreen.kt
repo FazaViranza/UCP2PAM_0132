@@ -1,5 +1,7 @@
+
 package com.example.ucp2pam_0132.presentation.auth
 
+import android.util.Patterns
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +46,15 @@ fun RegisterScreen(
     }
 
     val primaryColor = colorResource(R.color.ternakku_primary)
+    val errorColor = colorResource(R.color.ternakku_error)
+
+    val isEmailValid = Patterns.EMAIL_ADDRESS
+        .matcher(uiState.email.trim()).matches()
+
+    val isPasswordValid = uiState.password.length >= 8
+
+    val isConfirmPasswordValid =
+        uiState.confirmPassword == uiState.password
 
     Column(
         modifier = Modifier
@@ -75,6 +86,7 @@ fun RegisterScreen(
             )
         )
 
+        // USERNAME
         OutlinedTextField(
             value = uiState.username,
             onValueChange = viewModel::onUsernameChange,
@@ -82,7 +94,14 @@ fun RegisterScreen(
             label = { Text(stringResource(R.string.username_label)) },
             placeholder = { Text(stringResource(R.string.username_hint)) },
             singleLine = true,
-            enabled = !uiState.isLoading
+            enabled = !uiState.isLoading,
+            isError = uiState.username.isBlank() &&
+                    uiState.username.isNotEmpty(),
+            supportingText = {
+                if (uiState.username.isNotBlank()) {
+                    Text("Username sudah diisi.")
+                }
+            }
         )
 
         Spacer(
@@ -91,6 +110,7 @@ fun RegisterScreen(
             )
         )
 
+        // EMAIL
         OutlinedTextField(
             value = uiState.email,
             onValueChange = viewModel::onEmailChange,
@@ -99,9 +119,18 @@ fun RegisterScreen(
             placeholder = { Text(stringResource(R.string.email_hint)) },
             singleLine = true,
             enabled = !uiState.isLoading,
+            isError = uiState.email.isNotBlank() && !isEmailValid,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
-            )
+            ),
+            supportingText = {
+                if (uiState.email.isNotBlank() && !isEmailValid) {
+                    Text(
+                        "Masukkan email dengan format yang benar.",
+                        color = errorColor
+                    )
+                }
+            }
         )
 
         Spacer(
@@ -110,6 +139,7 @@ fun RegisterScreen(
             )
         )
 
+        // PASSWORD
         OutlinedTextField(
             value = uiState.password,
             onValueChange = viewModel::onPasswordChange,
@@ -122,8 +152,16 @@ fun RegisterScreen(
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
             ),
+            isError = uiState.password.isNotEmpty() && !isPasswordValid,
             supportingText = {
-                Text("Password minimal 8 karakter.")
+                if (uiState.password.isNotEmpty() && !isPasswordValid) {
+                    Text(
+                        "Password minimal 8 karakter.",
+                        color = errorColor
+                    )
+                } else {
+                    Text("Password minimal 8 karakter.")
+                }
             }
         )
 
@@ -133,6 +171,7 @@ fun RegisterScreen(
             )
         )
 
+        // CONFIRM PASSWORD
         OutlinedTextField(
             value = uiState.confirmPassword,
             onValueChange = viewModel::onConfirmPasswordChange,
@@ -148,9 +187,24 @@ fun RegisterScreen(
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
-            )
+            ),
+            isError = uiState.confirmPassword.isNotBlank() &&
+                    !isConfirmPasswordValid,
+            supportingText = {
+                if (uiState.confirmPassword.isNotBlank()) {
+                    if (isConfirmPasswordValid) {
+                        Text("Password cocok.")
+                    } else {
+                        Text(
+                            "Password tidak sama.",
+                            color = errorColor
+                        )
+                    }
+                }
+            }
         )
 
+        // BACKEND ERROR
         uiState.errorMessage?.let { message ->
             Spacer(
                 modifier = Modifier.height(
@@ -160,12 +214,13 @@ fun RegisterScreen(
 
             Text(
                 text = message,
-                color = colorResource(R.color.ternakku_error),
+                color = errorColor,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth()
             )
         }
 
+        // SUCCESS MESSAGE
         uiState.successMessage?.let { message ->
             Spacer(
                 modifier = Modifier.height(
@@ -187,6 +242,7 @@ fun RegisterScreen(
             )
         )
 
+        // REGISTER BUTTON
         Button(
             onClick = viewModel::register,
             modifier = Modifier
