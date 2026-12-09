@@ -1,4 +1,7 @@
 package com.example.ucp2pam_0132.data.remote.dto
 
-class RegisterRequest {
-}
+data class RegisterRequest(
+    val username: String,
+    val email: String,
+    val password: String
+)
