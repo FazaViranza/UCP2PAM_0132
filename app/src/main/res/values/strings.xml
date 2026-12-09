@@ -38,5 +38,19 @@
     <string name="detail_tanggal_lahir">Tanggal Lahir</string>
     <string name="detail_harga">Harga</string>
     <string name="detail_status">Status</string>
+    <string name="add_hewan_title">Tambah Data Ternak</string>
+    <string name="edit_hewan_title">Edit Data Ternak</string>
+    <string name="nama_label">Nama Ternak</string>
+    <string name="jenis_label">Jenis Ternak</string>
+    <string name="jenis_hint">Contoh: Sapi, Kambing</string>
+    <string name="tanggal_lahir_label">Tanggal Lahir</string>
+    <string name="tanggal_lahir_hint">YYYY-MM-DD</string>
+    <string name="harga_label">Harga (Rupiah)</string>
+    <string name="status_label">Status</string>
+    <string name="status_hint">Contoh: Sehat</string>
+    <string name="form_required_error">Semua kolom wajib diisi.</string>
+    <string name="invalid_price_error">Harga harus berupa angka positif.</string>
+    <string name="save_hewan_button">Simpan Ternak</string>
+    <string name="update_hewan_button">Simpan Perubahan</string>
 
 </resources>
