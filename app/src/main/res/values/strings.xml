@@ -1,5 +1,13 @@
 <resources>
     <string name="app_name">UCP2PAM_0132</string>
     <string name="api_base_url">http://10.0.2.2:3000/api/v1/</string>
+    <string name="login_title">TernakKU</string>
+    <string name="login_subtitle">Masuk untuk mengelola ternakmu</string>
+    <string name="email_label">Email</string>
+    <string name="email_hint">Masukkan email</string>
+    <string name="password_label">Password</string>
+    <string name="password_hint">Masukkan password</string>
+    <string name="login_button">Masuk</string>
+    <string name="go_to_register">Belum punya akun? Daftar</string>
 
 </resources>
