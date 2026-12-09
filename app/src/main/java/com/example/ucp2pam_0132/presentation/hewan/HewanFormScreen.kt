@@ -36,10 +36,6 @@ import com.example.ucp2pam_0132.domain.model.Hewan
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.ui.platform.LocalFocusManager
 
 
 private val defaultJenis = listOf(
@@ -115,7 +111,7 @@ private fun apiDateToInput(value: String?): String {
 }
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
 private fun DropdownField(
     label: String,
@@ -126,34 +122,32 @@ private fun DropdownField(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = {
-            if (enabled) expanded = !expanded
-        },
+    Box(
         modifier = Modifier.fillMaxWidth()
     ) {
         OutlinedTextField(
             value = value,
             onValueChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(label) },
             readOnly = true,
             enabled = enabled,
-            label = { Text(label) },
+            singleLine = true,
             trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(
-                    expanded = expanded
-                )
-            },
-            modifier = Modifier
-                .menuAnchor(
-                    ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                    enabled = enabled
-                )
-                .fillMaxWidth(),
-            singleLine = true
+                Text(if (expanded) "▲" else "▼")
+            }
         )
 
-        ExposedDropdownMenu(
+        // Area klik transparan di atas TextField
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable(enabled = enabled) {
+                    expanded = !expanded
+                }
+        )
+
+        DropdownMenu(
             expanded = expanded,
             onDismissRequest = {
                 expanded = false
@@ -162,51 +156,6 @@ private fun DropdownField(
             options.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(option) },
-                    onClick = {
-                        onSelected(option)
-                        expanded = false
-                    }
-                )
-            }
-        }
-    }
-}
-
-
-    Box(
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = {},
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(enabled = enabled) {
-                    expanded = true
-                },
-            label = { Text(label) },
-            readOnly = true,
-            enabled = enabled,
-            singleLine = true,
-            trailingIcon = {
-                Text(
-                    text = if (expanded) "▲" else "▼"
-                )
-            }
-        )
-
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = {
-                expanded = false
-            },
-            modifier = Modifier.fillMaxWidth(0.9f)
-        ) {
-            options.forEach { option ->
-                DropdownMenuItem(
-                    text = {
-                        Text(option)
-                    },
                     onClick = {
                         onSelected(option)
                         expanded = false
