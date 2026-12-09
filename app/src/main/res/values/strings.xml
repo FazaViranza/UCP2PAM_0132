@@ -9,5 +9,13 @@
     <string name="password_hint">Masukkan password</string>
     <string name="login_button">Masuk</string>
     <string name="go_to_register">Belum punya akun? Daftar</string>
+    <string name="register_title">Buat Akun TernakKU</string>
+    <string name="register_subtitle">Daftar untuk mulai mengelola ternakmu</string>
+    <string name="username_label">Username</string>
+    <string name="username_hint">Masukkan username</string>
+    <string name="confirm_password_label">Konfirmasi Password</string>
+    <string name="confirm_password_hint">Masukkan ulang password</string>
+    <string name="register_button">Daftar</string>
+    <string name="go_to_login">Sudah punya akun? Masuk</string>
 
 </resources>
