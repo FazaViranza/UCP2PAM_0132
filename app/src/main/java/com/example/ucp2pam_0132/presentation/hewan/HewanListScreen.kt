@@ -1,7 +1,9 @@
+
 package com.example.ucp2pam_0132.presentation.hewan
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,22 +13,32 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import com.example.ucp2pam_0132.R
 import com.example.ucp2pam_0132.domain.model.Hewan
 
@@ -38,8 +50,64 @@ fun HewanListScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedJenis by remember { mutableStateOf("Semua jenis") }
+    var selectedStatus by remember { mutableStateOf("Semua status") }
+    var minHarga by remember { mutableStateOf("") }
+    var maxHarga by remember { mutableStateOf("") }
+
     LaunchedEffect(Unit) {
         viewModel.loadHewan()
+    }
+
+    val jenisOptions = listOf("Semua jenis") +
+            uiState.hewanList
+                .map { it.jenis }
+                .distinctBy { it.lowercase() }
+                .sorted()
+
+    val statusOptions = listOf(
+        "Semua status",
+        "tersedia",
+        "terjual"
+    )
+
+    val minHargaValue = minHarga.toLongOrNull()
+    val maxHargaValue = maxHarga.toLongOrNull()
+
+    val hargaRangeInvalid =
+        minHargaValue != null &&
+                maxHargaValue != null &&
+                minHargaValue > maxHargaValue
+
+    val filteredHewan = uiState.hewanList.filter { hewan ->
+
+        val queryMatches =
+            searchQuery.isBlank() ||
+                    hewan.nama.contains(searchQuery, ignoreCase = true) ||
+                    hewan.jenis.contains(searchQuery, ignoreCase = true) ||
+                    hewan.status.contains(searchQuery, ignoreCase = true)
+
+        val jenisMatches =
+            selectedJenis == "Semua jenis" ||
+                    hewan.jenis.equals(selectedJenis, ignoreCase = true)
+
+        val statusMatches =
+            selectedStatus == "Semua status" ||
+                    hewan.status.equals(selectedStatus, ignoreCase = true)
+
+        val minMatches =
+            minHargaValue == null || hewan.harga >= minHargaValue
+
+        val maxMatches =
+            maxHargaValue == null || hewan.harga <= maxHargaValue
+
+        queryMatches &&
+                jenisMatches &&
+                statusMatches &&
+                minMatches &&
+                maxMatches &&
+                !hargaRangeInvalid
     }
 
     Column(
@@ -72,17 +140,138 @@ fun HewanListScreen(
             )
         )
 
+        // SEARCH
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Cari ternak") },
+            placeholder = {
+                Text("Nama, jenis, atau status...")
+            },
+            singleLine = true
+        )
+
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_small)
+            )
+        )
+
+        // FILTER JENIS DAN STATUS
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(
+                dimensionResource(R.dimen.spacing_small)
+            )
+        ) {
+            FilterDropdown(
+                label = "Jenis",
+                value = selectedJenis,
+                options = jenisOptions,
+                modifier = Modifier.weight(1f),
+                onSelected = { selectedJenis = it }
+            )
+
+            FilterDropdown(
+                label = "Status",
+                value = selectedStatus,
+                options = statusOptions,
+                modifier = Modifier.weight(1f),
+                onSelected = { selectedStatus = it }
+            )
+        }
+
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_small)
+            )
+        )
+
+        // FILTER HARGA
+        Text(
+            text = "Rentang Harga (Rp)",
+            style = MaterialTheme.typography.titleSmall
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(
+                dimensionResource(R.dimen.spacing_small)
+            )
+        ) {
+            OutlinedTextField(
+                value = minHarga,
+                onValueChange = {
+                    if (it.all { char -> char.isDigit() }) {
+                        minHarga = it
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                label = { Text("Minimum") },
+                placeholder = { Text("0") },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number
+                ),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = maxHarga,
+                onValueChange = {
+                    if (it.all { char -> char.isDigit() }) {
+                        maxHarga = it
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                label = { Text("Maksimum") },
+                placeholder = { Text("Tanpa batas") },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number
+                ),
+                singleLine = true
+            )
+        }
+
+        if (hargaRangeInvalid) {
+            Text(
+                text = "Harga minimum tidak boleh melebihi maksimum.",
+                color = colorResource(R.color.ternakku_error),
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_small)
+            )
+        )
+
+        // RESET FILTER
+        OutlinedButton(
+            onClick = {
+                searchQuery = ""
+                selectedJenis = "Semua jenis"
+                selectedStatus = "Semua status"
+                minHarga = ""
+                maxHarga = ""
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Reset Search & Filter")
+        }
+
+        Spacer(
+            modifier = Modifier.height(
+                dimensionResource(R.dimen.spacing_medium)
+            )
+        )
+
         uiState.errorMessage?.let { message ->
             Text(
                 text = message,
                 color = colorResource(R.color.ternakku_error),
                 style = MaterialTheme.typography.bodyMedium
-            )
-
-            Spacer(
-                modifier = Modifier.height(
-                    dimensionResource(R.dimen.spacing_small)
-                )
             )
 
             OutlinedButton(
@@ -120,7 +309,32 @@ fun HewanListScreen(
                 }
             }
 
+            filteredHewan.isEmpty() -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "Tidak ada ternak yang cocok dengan pencarian."
+                    )
+                }
+            }
+
             else -> {
+                Text(
+                    text = "${filteredHewan.size} dari ${uiState.hewanList.size} ternak",
+                    style = MaterialTheme.typography.bodySmall
+                )
+
+                Spacer(
+                    modifier = Modifier.height(
+                        dimensionResource(R.dimen.spacing_small)
+                    )
+                )
+
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(
@@ -128,7 +342,7 @@ fun HewanListScreen(
                     )
                 ) {
                     items(
-                        items = uiState.hewanList,
+                        items = filteredHewan,
                         key = { hewan -> hewan.id }
                     ) { hewan ->
                         HewanItem(
@@ -142,6 +356,56 @@ fun HewanListScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterDropdown(
+    label: String,
+    value: String,
+    options: List<String>,
+    modifier: Modifier = Modifier,
+    onSelected: (String) -> Unit
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box(modifier = modifier) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(label) },
+            readOnly = true,
+            singleLine = true,
+            trailingIcon = {
+                Text(if (expanded) "▲" else "▼")
+            }
+        )
+
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable {
+                    expanded = !expanded
+                }
+        )
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = {
+                expanded = false
+            }
+        ) {
+            options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        onSelected(option)
+                        expanded = false
+                    }
+                )
             }
         }
     }
