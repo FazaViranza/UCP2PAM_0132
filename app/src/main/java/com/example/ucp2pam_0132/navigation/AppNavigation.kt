@@ -20,6 +20,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 import com.example.ucp2pam_0132.data.local.TokenManager
 import com.example.ucp2pam_0132.data.remote.RetrofitClient
@@ -40,6 +42,7 @@ import com.example.ucp2pam_0132.presentation.hewan.HewanViewModel
 fun AppNavigation() {
     val context = LocalContext.current.applicationContext
     val navController = rememberNavController()
+    val scope = rememberCoroutineScope()
 
     // Repository dan API
     val apiService = remember {
@@ -124,12 +127,13 @@ fun AppNavigation() {
                     navController.navigate("hewan_list")
                 },
                 onLogout = {
-                    LaunchedEffect(Unit) {
+                    scope.launch {
                         authRepository.logout()
-                    }
-                    navController.navigate("login") {
-                        popUpTo("dashboard") {
-                            inclusive = true
+
+                        navController.navigate("login") {
+                            popUpTo("dashboard") {
+                                inclusive = true
+                            }
                         }
                     }
                 }
