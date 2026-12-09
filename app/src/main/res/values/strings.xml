@@ -17,5 +17,10 @@
     <string name="confirm_password_hint">Masukkan ulang password</string>
     <string name="register_button">Daftar</string>
     <string name="go_to_login">Sudah punya akun? Masuk</string>
+    <string name="dashboard_greeting">Halo, %1$s!</string>
+    <string name="dashboard_subtitle">Selamat datang di TernakKU.</string>
+    <string name="total_hewan_label">Total Ternak Terdaftar</string>
+    <string name="manage_hewan_button">Kelola Data Ternak</string>
+    <string name="logout_button">Keluar</string>
 
 </resources>
