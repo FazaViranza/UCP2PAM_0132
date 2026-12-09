@@ -13,3 +13,12 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Node.js Backend
+node_modules/
+.vercel/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
