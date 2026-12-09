@@ -22,5 +22,14 @@
     <string name="total_hewan_label">Total Ternak Terdaftar</string>
     <string name="manage_hewan_button">Kelola Data Ternak</string>
     <string name="logout_button">Keluar</string>
+    <string name="hewan_list_title">Daftar Ternak</string>
+    <string name="add_hewan_button">+ Tambah Ternak</string>
+    <string name="retry_button">Coba Lagi</string>
+    <string name="empty_hewan_list">Belum ada data ternak.</string>
+    <string name="hewan_type_label">Jenis: %1$s</string>
+    <string name="hewan_birth_label">Tanggal Lahir: %1$s</string>
+    <string name="hewan_price_label">Harga: Rp %1$d</string>
+    <string name="hewan_status_label">Status: %1$s</string>
+    <string name="delete_button">Hapus</string>
 
 </resources>
